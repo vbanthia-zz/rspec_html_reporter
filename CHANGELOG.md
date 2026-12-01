@@ -1,4 +1,4 @@
-## [Unreleased]
+## [1.3.1] - 2026-12-01
 
 - Added a unit test suite (`bundle exec rake spec`) and run it before Cucumber in CI; the fixture specs in `spec/` are unchanged and excluded from report generation
 - Removed dead code: `Helpers.rename_duplicate_description`, the unused example counter, and the duration chart data that no template rendered
