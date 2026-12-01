@@ -74,7 +74,7 @@
           <tr>
             <td><%= i %></td>
             <td>
-              <a href="<%= group_name %>.html"><%= group[:group] %></a>
+              <a href="<%= group_name %>.html"><%= h(group[:group]) %></a>
             </td>
             <td><%= group[:duration] %></td>
             <td class="alert-warning"><span><%= group[:pending].size %></span></td>

@@ -1,3 +1,12 @@
+## [Unreleased]
+
+- Added a unit test suite (`bundle exec rake spec`) and run it before Cucumber in CI; the fixture specs in `spec/` are unchanged and excluded from report generation
+- Removed dead code: `Helpers.rename_duplicate_description`, the unused example counter, and the duration chart data that no template rendered
+- Escaped the group description and example title in the reports: plain ERB does not escape, so a description containing markup was written into the page as HTML
+- Removed the global `I18n.enforce_available_locales` side effect that ran on `require`
+- The reporter now requires rspec-core's base formatter itself instead of assuming RSpec was loaded first
+- Reports copy only the selected Bootstrap theme instead of all six, cutting about 1 MB per report
+
 ## [1.3.0] - 2026-11-23
 
 - Added support for `parallel_tests`: the workers of one run share one report directory, and the overview lists the groups from every worker

@@ -5,14 +5,14 @@ require 'active_support/core_ext/numeric'
 require 'active_support/inflector'
 require 'fileutils'
 require 'erb'
+require 'rspec/core'
 require 'rspec_pretty_html_reporter/example'
 require 'rspec_pretty_html_reporter/helpers'
 require 'rspec_pretty_html_reporter/parallel'
 
-I18n.enforce_available_locales = false
-
 class RspecPrettyHtmlReporter < RSpec::Core::Formatters::BaseFormatter
   include Helpers
+  include ERB::Util
   DEFAULT_REPORT_PATH = File.join(Bundler.root, 'reports', Time.now.strftime('%Y%m%d-%H%M%S'))
   REPORT_PATH = ENV['REPORT_PATH'] || DEFAULT_REPORT_PATH
 
@@ -20,33 +20,28 @@ class RspecPrettyHtmlReporter < RSpec::Core::Formatters::BaseFormatter
   SCREENSHOT_DIR = File.join(REPORT_PATH, 'screenshots')
   RESOURCE_DIR = File.join(REPORT_PATH, 'resources')
 
-  RSpec::Core::Formatters.register self, :example_started, :example_passed, :example_failed, :example_pending,
-                                   :example_group_finished
+  RSpec::Core::Formatters.register self, :example_passed, :example_failed, :example_pending, :example_group_finished
 
   def initialize(_io_standard_out)
+    # The theme decides which stylesheet is copied, so it has to be known before the report directory is built.
+    @theme = Helpers.theme(ENV['THEME'])
     prepare_reports_dir
     create_screenshots_dir
     create_screenrecords_dir
     @all_groups = {}
     @group_level = 0
-    @theme = Helpers.theme(ENV['THEME'])
   end
 
   def example_group_started(_notification)
     if @group_level.zero?
       @example_group = {}
       @examples = []
-      @group_example_count = 0
       @group_example_success_count = 0
       @group_example_failure_count = 0
       @group_example_pending_count = 0
     end
 
     @group_level += 1
-  end
-
-  def example_started(_notification)
-    @group_example_count += 1
   end
 
   def example_passed(notification)
@@ -77,15 +72,7 @@ class RspecPrettyHtmlReporter < RSpec::Core::Formatters::BaseFormatter
 
         duration_values = @examples.map(&:run_time)
 
-        duration_keys = duration_values.size.times.to_a
-        if (duration_values.size < 2) && duration_values.size.positive?
-          duration_values.unshift(duration_values.first)
-          duration_keys = duration_keys << 1
-        end
-
         @title = notification.group.description
-        @durations = duration_keys.zip(duration_values)
-
         @summary_duration = duration_values.inject(0) { |sum, i| sum + i }.to_fs(:rounded, precision: 5)
         Example.load_spec_comments!(@examples)
 
@@ -135,16 +122,6 @@ class RspecPrettyHtmlReporter < RSpec::Core::Formatters::BaseFormatter
 
       duration_values = @overview.values.map { |e| e[:duration] }
       @total_duration = duration_values.map { |d| d.to_f.round(5) }
-      duration_keys = duration_values.size.times.to_a
-      if duration_values.size < 2
-        duration_values.unshift(duration_values.first)
-        duration_keys = duration_keys << 1
-      end
-
-      @durations = duration_keys.zip(duration_values.map { |d| d.to_f.round(5) })
-      @summary_duration = duration_values.map do |d|
-        d.to_f.round(5)
-      end.inject(0) { |sum, i| sum + i }.to_fs(:rounded, precision: 5)
       @total_examples = @passed + @failed + @pending
       template_file = File.read("#{File.dirname(__FILE__)}/../templates/overview.erb")
       f.puts ERB.new(template_file).result(binding)
@@ -182,5 +159,16 @@ class RspecPrettyHtmlReporter < RSpec::Core::Formatters::BaseFormatter
 
   def copy_resources
     FileUtils.cp_r("#{File.dirname(__FILE__)}/../resources", REPORT_PATH)
+    prune_unused_themes
+  end
+
+  # A report uses one theme, so shipping the other five only inflates the report and the CI artifact.
+  def prune_unused_themes
+    theme_dir = File.join(RESOURCE_DIR, 'bootstrap-4.0.0-dist', 'themes')
+    Dir[File.join(theme_dir, 'bootstrap-theme-*.min.css')].each do |theme_file|
+      next if File.basename(theme_file) == "bootstrap-theme-#{@theme}.min.css"
+
+      FileUtils.rm_f(theme_file)
+    end
   end
 end

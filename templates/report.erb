@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rspec HTML Reports - <%= @title %></title>
+  <title>Rspec HTML Reports - <%= h(@title) %></title>
 
   <!-- Bootstrap -->
   <link href="resources/bootstrap-4.0.0-dist/css/bootstrap.min.css" rel="stylesheet">
@@ -83,7 +83,7 @@
         <tr>
           <td>1</td>
           <td>
-            <%= @title %>
+            <%= h(@title) %>
           </td>
           <td><%= @summary_duration %></td>
           <td class="alert-warning"><span><%= @pending %></span></td>
@@ -113,7 +113,7 @@
             <div>
               <div class="card text-white  <%= example.klass('bg-') %>">
                 <div class="card-header">
-                  <h3 class="card-title float-left"> <%= example.example_title %></h3>
+                  <h3 class="card-title float-left"> <%= h(example.example_title) %></h3>
                   <% if example.has_screenrecord? %>
                     <a href="#example_<%= i + 1 %>" class="btn btn-xs btn-secondary spacer float-right" onclick="toggler('screenrecord_<%= i+1 %>');">Screen
                       Recording</a>

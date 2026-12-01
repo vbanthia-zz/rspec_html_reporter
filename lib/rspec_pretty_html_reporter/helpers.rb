@@ -20,23 +20,6 @@ module Helpers
   end
 
   ##
-  # Appends a number to a duplicate description to avoid them being overwritten
-  # by Specs with the same description.
-  #
-  # Renames duplicate descriptions for specs that have the same description
-  # @param [Hash] group_name    Group name to check for duplicate keys
-  # @param [String] description Duplicate description to rename
-  # @return [String]            Renamed description
-  ##
-  def self.rename_duplicate_description(group_name, description)
-    if group_name.key?(description)
-      number = group_name.select { |k, _v| k.include?(description) }.length
-      description = "#{description}-#{number + 1}"
-    end
-    description
-  end
-
-  ##
   # Allows the theme to be changed in the report template
   # @param [String] name  The name of the theme to be used with the report
   # @return [String]      The lowercase name of the chosen theme, defaults to the yeti theme if the ENV['THEME']
